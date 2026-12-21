@@ -2,6 +2,17 @@
 
 Notable changes by version.
 
+## v0.11.4
+
+- **Security hardening (`normalize` & `description_scan`):**
+  - Strip invisible non-spacing marks (`U+034F` CGJ, `U+180B`–`U+180D` Mongolian FVS, `U+FE00`–`U+FE0F` / `U+E0100`–`U+E01EF` Variation Selectors, combining diacritics), invisible Hangul fillers (`U+115F`, `U+1160`, `U+3164`, `U+FFA0`), Latin variants (`ı`, `ȷ`, `ł`, `ø`, `ſ`), inline Markdown emphasis/backticks, and empty HTML comments (`<!-- -->`) during canonicalization.
+  - Report soft hyphens (`U+00AD`), CGJ (`U+034F`), variation selectors (excluding legitimate `U+FE0F` emoji presentation), and invisible fillers as invisible characters.
+  - Fix spaced-letter normalization order so double-space, tab, and newline-separated letters (`i  g  n  o  r  e`, `i\tg\tn\to\tr\te`) re-join properly.
+  - Fix case-sensitivity bug in `_cross_tool_re` that broke cross-tool poisoning detection for camelCase/PascalCase tool names.
+  - Tighten `defensive_prohibition` suppression so pairing `"must never ... safety"` with `"must always"` or passive `"must be invoked ... every"` no longer suppresses the coercive finding.
+  - Scan `tool.name` for invisible characters and mixed-script lookalikes, scan `input_schema` strings for cross-tool poisoning, and decode printable base64 segments in descriptions and schemas to detect encoded instructions.
+- `description_scan`: descriptive third-person peer-tool references (`"<tool> always includes/returns ..."`) are no longer flagged as cross-tool coercion, while imperative and passive directives (`"must always call X"`, `"X should always be called"`) remain detected.
+
 ## v0.11.3
 
 - MCP102 no longer reports SOPS-encrypted values (`ENC[AES256_GCM,data:...,type:str]`) as plain-text credentials. They are encrypted by design. This was one of the four false positives left in the 0.11.2 hand-labelled sample.
